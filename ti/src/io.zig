@@ -48,12 +48,14 @@ const DebugContents = union(DebugStateTag) {
 };
 
 pub fn start(jvmti: ?*c.jvmtiEnv, env: ?*c.JNIEnv, arg: ?*anyopaque) callconv(.C) void {
-    start0(jvmti, env, arg) catch |err| {
-        std.debug.print("io.start ERROR: {s}\n", .{@errorName(err)});
-        if (@errorReturnTrace()) |trace| {
-            std.debug.dumpStackTrace(trace.*);
-        }
-    };
+    while (true) {
+        start0(jvmti, env, arg) catch |err| {
+            std.debug.print("io.start ERROR: {s}\n", .{@errorName(err)});
+            if (@errorReturnTrace()) |trace| {
+                std.debug.dumpStackTrace(trace.*);
+            }
+        };
+    }
 }
 fn start0(jvmti: ?*c.jvmtiEnv, env: ?*c.JNIEnv, arg: ?*anyopaque) !void {
     const allocator = std.heap.c_allocator;
